@@ -54,6 +54,15 @@ class _ExpensesState extends State<Expenses> {
 
   @override
   Widget build(BuildContext context) {
+    var width = MediaQuery.of(context).size.width;
+    Widget mainContent = const Center(
+      child: Text("No expenses found. Start adding some!"),
+    );
+    if (_expenses.isNotEmpty) {
+      mainContent =
+          ExpensesList(onremoveExpense: _removeExpense, expenses: _expenses);
+    }
+
     return Scaffold(
       appBar: AppBar(
         title: const Text("My Expenses "),
@@ -61,6 +70,8 @@ class _ExpensesState extends State<Expenses> {
           IconButton(
               onPressed: () {
                 showModalBottomSheet(
+                    isScrollControlled: true,
+                    useSafeArea: true,
                     context: context,
                     builder: (ctx) => NewExpense(onAddExpense: _addExpense));
               },
@@ -68,17 +79,29 @@ class _ExpensesState extends State<Expenses> {
         ],
       ),
       body: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Chart(
-              expenses: _expenses,
-            ),
-            Expanded(
-                child: ExpensesList(
-                    onremoveExpense: _removeExpense, expenses: _expenses))
-          ],
-        ),
+        child: width < 600
+            ? Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: Chart(
+                      expenses: _expenses,
+                    ),
+                  ),
+                  Expanded(child: mainContent)
+                ],
+              )
+            : Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: Chart(
+                      expenses: _expenses,
+                    ),
+                  ),
+                  Expanded(child: mainContent)
+                ],
+              ),
       ),
     );
   }
